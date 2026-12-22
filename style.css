@@ -1,0 +1,15 @@
+body {
+	margin: 0;
+	padding: 0;
+	width: 100dvw;
+	height: 100dvh;
+	background-color: #060328;
+}
+
+canvas {
+	width: 80%;
+	height: 80dvh;
+	margin-left: 10%;
+	margin-top: 10dvh;
+	background-color: salmon;
+}
