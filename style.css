@@ -3,7 +3,7 @@ body {
 	padding: 0;
 	width: 100dvw;
 	height: 100dvh;
-	background-color: #060328;
+	background-color: #28235d;
 }
 
 canvas {
@@ -11,5 +11,5 @@ canvas {
 	height: 80dvh;
 	margin-left: 10%;
 	margin-top: 10dvh;
-	background-color: salmon;
+	background-color: black;
 }
