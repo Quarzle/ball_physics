@@ -328,4 +328,4 @@ document.addEventListener("wheel", (event) => {
 
 	canvas.width = document.documentElement.clientWidth * zoom;
 	canvas.height = document.documentElement.clientHeight * zoom;
-});
+}, { passive: false });
