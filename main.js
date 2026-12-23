@@ -2,6 +2,25 @@ const canvas = document.getElementById("mainCanvas");
 const ctx = canvas.getContext("2d");
 const gravity = 1;
 
+const keysPressed = new Set();
+
+let scrollX = 0;
+let scrollY = 0;
+
+// Mouse scrolling
+let mousePos = { x: 0, y: 0 };
+let startPos = { x: 0, y: 0 };
+let startScroll = { x: 0, y: 0 };
+let scrolling = false;
+
+
+canvas.width = document.documentElement.clientWidth;
+canvas.height = document.documentElement.clientHeight;
+window.addEventListener("resize", () => {
+	canvas.width = document.documentElement.clientWidth;
+	canvas.height = document.documentElement.clientHeight;
+});
+
 
 class Line {
 	constructor(x1, y1, x2, y2, width = 5, colour = "#FB1C1C") {
@@ -17,8 +36,8 @@ class Line {
 		ctx.beginPath();
 		ctx.lineWidth = this.width;
 		ctx.strokeStyle = this.colour;
-		ctx.moveTo(this.x1, this.y1);
-		ctx.lineTo(this.x2, this.y2);
+		ctx.moveTo(this.x1 + scrollX, this.y1 + scrollY);
+		ctx.lineTo(this.x2 + scrollX, this.y2 + scrollY);
 		ctx.stroke();
 	}
 }
@@ -35,7 +54,7 @@ class Ball {
 	draw() {
 		ctx.fillStyle = this.colour;
 		ctx.beginPath();
-		ctx.arc(this.x, this.y, this.radius, 0, 2 * Math.PI);
+		ctx.arc(this.x + scrollX, this.y + scrollY, this.radius, 0, 2 * Math.PI);
 		ctx.fill();
 	}
 
@@ -131,6 +150,26 @@ function tick() {
 		physicsStep(1 / subSteps);
 	}
 
+	if (isKeyPressed("ArrowUp") || isKeyPressed("w")) {
+		scrollY += 10
+	}
+	if (isKeyPressed("ArrowDown") || isKeyPressed("s")) {
+		scrollY -= 10
+	}
+	if (isKeyPressed("ArrowLeft") || isKeyPressed("a")) {
+		scrollX += 10
+	}
+	if (isKeyPressed("ArrowRight") || isKeyPressed("d")) {
+		scrollX -= 10
+	}
+
+	if (scrolling) {
+		const deltaX = -(startPos.x - mousePos.x);
+		const deltaY = -(startPos.y - mousePos.y);
+		scrollX = startScroll.x + deltaX;
+		scrollY = startScroll.y + deltaY;
+	}
+
 	ctx.clearRect(0, 0, canvas.width, canvas.height)
 
 	for (const line of lines) {
@@ -174,5 +213,44 @@ function physicsStep(frac) {
 
 
 canvas.addEventListener("click", (event) => {
-	balls.push(new Ball(event.x - canvas.getBoundingClientRect().left, event.y - canvas.getBoundingClientRect().top, 40));
+	balls.push(new Ball(event.x - scrollX, event.y - scrollY, 30));
+});
+
+document.addEventListener("keydown", (event) => {
+	keysPressed.add(event.key);
+});
+
+document.addEventListener("keyup", (event) => {
+	keysPressed.delete(event.key);
+});
+
+function isKeyPressed(key) {
+	return keysPressed.has(key);
+}
+
+
+document.addEventListener("mousedown", (event) => {
+	if (!(event.button === 1)) {
+		return;
+	} // only middle mouse
+
+	startPos.x = event.x;
+	startPos.y = event.y;
+	startScroll.x = scrollX;
+	startScroll.y = scrollY;
+	canvas.classList.add("grabbing");
+	scrolling = true;
+});
+
+document.addEventListener("mouseup", (event) => {
+	if (!(event.button === 1)) {
+		return;
+	} // only middle mouse
+	scrolling = false;
+	canvas.classList.remove("grabbing");
+});
+
+document.addEventListener("mousemove", (event) => {
+	mousePos.x = event.x;
+	mousePos.y = event.y;
 });
