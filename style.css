@@ -62,3 +62,7 @@ canvas.grabbing {
 .tool_select button.selected:active {
 	background-color: #b49baa;
 }
+
+.clear {
+	margin-top: 10px;
+}

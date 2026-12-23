@@ -1,6 +1,8 @@
 const canvas = document.getElementById("mainCanvas");
 const ctx = canvas.getContext("2d");
 const gravity = 1;
+const friction = 0.05;
+const animationSpeed = 0.85;
 
 const keysPressed = new Set();
 
@@ -12,6 +14,9 @@ let mousePos = { x: 0, y: 0 };
 let startPos = { x: 0, y: 0 };
 let startScroll = { x: 0, y: 0 };
 let scrolling = false;
+
+let startLinePos = { x: 0, y: 0 };
+let drawing = false;
 
 
 canvas.width = document.documentElement.clientWidth;
@@ -140,14 +145,19 @@ class Ball {
 	}
 }
 
-let lines = [new Line(100, 500, 900, 500), new Line(20, 400, 100, 500), new Line(900, 300, 900, 500), new Line(900, 300, 1100, 200)];
-let balls = [new Ball(50, 50, 30)];
-
+let lines = [new Line(110, 400, 290, 400)];
+let balls = [new Ball(200, 50, 20)];
 
 function tick() {
+	if (activeTool == "move") {
+		canvas.classList.add("grab");
+	} else {
+		canvas.classList.remove("grab");
+	}
+
 	const subSteps = 4;
 	for (let i = 0; i < subSteps; i++) {
-		physicsStep(1 / subSteps);
+		physicsStep((1 / subSteps) * animationSpeed);
 	}
 
 	if (isKeyPressed("ArrowUp") || isKeyPressed("w")) {
@@ -180,13 +190,20 @@ function tick() {
 		ball.draw();
 	}
 
+	if (drawing) {
+		ctx.beginPath();
+		ctx.lineWidth = 4;
+		ctx.strokeStyle = "#ee8f7c";
+		ctx.moveTo(startLinePos.x + scrollX, startLinePos.y + scrollY);
+		ctx.lineTo(mousePos.x, mousePos.y);
+		ctx.stroke();
+	}
 
 }
 
 setInterval(tick, 16);
 
 function physicsStep(frac) {
-	const friction = 0.05;
 	for (const ball of balls) {
 		ball.velocity.y += gravity * frac;
 
@@ -214,7 +231,7 @@ function physicsStep(frac) {
 
 canvas.addEventListener("click", (event) => {
 	if (activeTool === "ball") {
-		balls.push(new Ball(event.x - scrollX, event.y - scrollY, 30));
+		balls.push(new Ball(event.x - scrollX, event.y - scrollY, 20));
 	}
 	if (activeTool === "line") {
 		//
@@ -235,27 +252,39 @@ function isKeyPressed(key) {
 
 
 document.addEventListener("mousedown", (event) => {
-	if (!(event.button === 1 || activeTool === "move")) {
-		return;
-	} // only middle mouse
+	if (event.button === 1 || activeTool === "move") {
+		startPos.x = event.x;
+		startPos.y = event.y;
+		startScroll.x = scrollX;
+		startScroll.y = scrollY;
+		canvas.classList.add("grabbing");
+		scrolling = true;
+	} else if (activeTool === "line") {
+		startLinePos.x = event.x - scrollX;
+		startLinePos.y = event.y - scrollY;
+		drawing = true;
+	}
+	
 
-	startPos.x = event.x;
-	startPos.y = event.y;
-	startScroll.x = scrollX;
-	startScroll.y = scrollY;
-	canvas.classList.add("grabbing");
-	scrolling = true;
 });
 
 document.addEventListener("mouseup", (event) => {
-	if (!(event.button === 1 || activeTool === "move")) {
-		return;
-	} // only middle mouse
-	scrolling = false;
-	canvas.classList.remove("grabbing");
+	if (event.button === 1 || activeTool === "move") {
+
+		scrolling = false;
+		canvas.classList.remove("grabbing");
+	} else if (activeTool === "line") {
+		lines.push(new Line(startLinePos.x, startLinePos.y, event.x - scrollX, event.y - scrollY))
+		drawing = false;
+	}
 });
 
 document.addEventListener("mousemove", (event) => {
 	mousePos.x = event.x;
 	mousePos.y = event.y;
 });
+
+function clearScreen() {
+	balls.splice(0);
+	lines.splice(0);
+}
