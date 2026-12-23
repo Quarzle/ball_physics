@@ -241,6 +241,12 @@ canvas.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
 	keysPressed.add(event.key);
+	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey) {
+		lines.pop();
+	}
+	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "x" && !event.shiftKey) {
+		balls.pop();
+	}
 });
 
 document.addEventListener("keyup", (event) => {
