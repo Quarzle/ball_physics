@@ -182,6 +182,10 @@ function tick() {
 		scrollY = startScroll.y + deltaY;
 	}
 
+	redraw();
+}
+
+function redraw() {
 	ctx.clearRect(0, 0, canvas.width, canvas.height)
 
 	for (const line of lines) {
@@ -201,7 +205,6 @@ function tick() {
 		ctx.lineTo(mousePos.x * factor, mousePos.y * factor);
 		ctx.stroke();
 	}
-
 }
 
 setInterval(tick, 16);
@@ -307,6 +310,7 @@ document.getElementById("zoomInButton").addEventListener("click", () => {
 
 	canvas.width = document.documentElement.clientWidth * zoom;
 	canvas.height = document.documentElement.clientHeight * zoom;
+	redraw();
 });
 
 document.getElementById("zoomOutButton").addEventListener("click", () => {
@@ -317,6 +321,7 @@ document.getElementById("zoomOutButton").addEventListener("click", () => {
 
 	canvas.width = document.documentElement.clientWidth * zoom;
 	canvas.height = document.documentElement.clientHeight * zoom;
+	redraw();
 });
 
 
@@ -334,4 +339,5 @@ document.addEventListener("wheel", (event) => {
 
 	canvas.width = document.documentElement.clientWidth * zoom;
 	canvas.height = document.documentElement.clientHeight * zoom;
+	redraw();
 }, { passive: false });
