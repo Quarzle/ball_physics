@@ -8,6 +8,7 @@ const keysPressed = new Set();
 
 let scrollX = 0;
 let scrollY = 0;
+let zoom = 1;
 
 // Mouse scrolling
 let mousePos = { x: 0, y: 0 };
@@ -22,8 +23,8 @@ let drawing = false;
 canvas.width = document.documentElement.clientWidth;
 canvas.height = document.documentElement.clientHeight;
 window.addEventListener("resize", () => {
-	canvas.width = document.documentElement.clientWidth;
-	canvas.height = document.documentElement.clientHeight;
+	canvas.width = document.documentElement.clientWidth * zoom;
+	canvas.height = document.documentElement.clientHeight * zoom;
 });
 
 
@@ -146,7 +147,7 @@ class Ball {
 }
 
 let lines = [new Line(110, 400, 290, 400)];
-let balls = [new Ball(200, 50, 20)];
+let balls = [new Ball(200, 50, 30)];
 
 function tick() {
 	if (activeTool == "move") {
@@ -174,8 +175,9 @@ function tick() {
 	}
 
 	if (scrolling) {
-		const deltaX = -(startPos.x - mousePos.x);
-		const deltaY = -(startPos.y - mousePos.y);
+		const factor = canvas.width / document.documentElement.clientWidth
+		const deltaX = factor * -(startPos.x - mousePos.x);
+		const deltaY = factor * -(startPos.y - mousePos.y);
 		scrollX = startScroll.x + deltaX;
 		scrollY = startScroll.y + deltaY;
 	}
@@ -191,11 +193,12 @@ function tick() {
 	}
 
 	if (drawing) {
+		const factor = canvas.width / document.documentElement.clientWidth
 		ctx.beginPath();
 		ctx.lineWidth = 4;
 		ctx.strokeStyle = "#ee8f7c";
 		ctx.moveTo(startLinePos.x + scrollX, startLinePos.y + scrollY);
-		ctx.lineTo(mousePos.x, mousePos.y);
+		ctx.lineTo(mousePos.x * factor, mousePos.y * factor);
 		ctx.stroke();
 	}
 
@@ -231,10 +234,8 @@ function physicsStep(frac) {
 
 canvas.addEventListener("click", (event) => {
 	if (activeTool === "ball") {
-		balls.push(new Ball(event.x - scrollX, event.y - scrollY, 20));
-	}
-	if (activeTool === "line") {
-		//
+		const factor = canvas.width / document.documentElement.clientWidth
+		balls.push(new Ball(factor * event.x - scrollX, factor * event.y - scrollY, 30));
 	}
 });
 
@@ -260,8 +261,9 @@ document.addEventListener("mousedown", (event) => {
 		canvas.classList.add("grabbing");
 		scrolling = true;
 	} else if (activeTool === "line") {
-		startLinePos.x = event.x - scrollX;
-		startLinePos.y = event.y - scrollY;
+		const factor = canvas.width / document.documentElement.clientWidth
+		startLinePos.x = factor * event.x - scrollX;
+		startLinePos.y = factor * event.y - scrollY;
 		drawing = true;
 	}
 	
@@ -274,7 +276,8 @@ document.addEventListener("mouseup", (event) => {
 		scrolling = false;
 		canvas.classList.remove("grabbing");
 	} else if (activeTool === "line") {
-		lines.push(new Line(startLinePos.x, startLinePos.y, event.x - scrollX, event.y - scrollY))
+		const factor = canvas.width / document.documentElement.clientWidth
+		lines.push(new Line(startLinePos.x, startLinePos.y, factor * event.x - scrollX, factor * event.y - scrollY))
 		drawing = false;
 	}
 });
@@ -288,3 +291,41 @@ function clearScreen() {
 	balls.splice(0);
 	lines.splice(0);
 }
+
+
+document.getElementById("zoomInButton").addEventListener("click", () => {
+	zoom -= 0.1;
+
+	scrollX -= document.documentElement.clientWidth * 0.1 * 0.5;
+	scrollY -= document.documentElement.clientWidth * 0.1 * 0.5;
+
+	canvas.width = document.documentElement.clientWidth * zoom;
+	canvas.height = document.documentElement.clientHeight * zoom;
+});
+
+document.getElementById("zoomOutButton").addEventListener("click", () => {
+	zoom += 0.1;
+
+	scrollX += document.documentElement.clientWidth * 0.1 * 0.5;
+	scrollY += document.documentElement.clientWidth * 0.1 * 0.5;
+
+	canvas.width = document.documentElement.clientWidth * zoom;
+	canvas.height = document.documentElement.clientHeight * zoom;
+});
+
+
+document.addEventListener("wheel", (event) => {
+	event.preventDefault();
+	if (event.deltaY < 0) {
+		zoom -= 0.1;
+		scrollX -= document.documentElement.clientWidth * 0.1 * 0.5;
+		scrollY -= document.documentElement.clientWidth * 0.1 * 0.5;
+	} else {
+		zoom += 0.1;
+		scrollX += document.documentElement.clientWidth * 0.1 * 0.5;
+		scrollY += document.documentElement.clientWidth * 0.1 * 0.5;
+	}
+
+	canvas.width = document.documentElement.clientWidth * zoom;
+	canvas.height = document.documentElement.clientHeight * zoom;
+});

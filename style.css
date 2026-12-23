@@ -66,3 +66,15 @@ canvas.grabbing {
 .clear {
 	margin-top: 10px;
 }
+
+.zoom_holder {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.zoom_holder button {
+	width: calc(50% - 4px);
+	font-weight: bolder;
+}
