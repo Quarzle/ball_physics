@@ -20,3 +20,45 @@ canvas.grab {
 canvas.grabbing {
 	cursor: grabbing !important;
 }
+
+.tool_select {
+	position: absolute;
+	top: 16px;
+	left: 16px;
+	z-index: 99;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.tool_select button {
+	cursor: pointer;
+	border: 2px solid white;
+	border-radius: 6px;
+	background-color: lightgray;
+	color: inherit;
+	padding: 0.55rem 0.8rem;
+	transition: all 0.1s ease;
+}
+
+.tool_select button:hover {
+	background-color: darkgray;
+	scale: 1.02;
+}
+
+.tool_select button:active {
+	scale: 0.96;
+	background-color: gray;
+}
+
+.tool_select button.selected {
+	background-color: #f7d0e7;
+}
+
+.tool_select button.selected:hover {
+	background-color: #c2a5b6;
+}
+
+.tool_select button.selected:active {
+	background-color: #b49baa;
+}

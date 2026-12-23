@@ -5,9 +5,15 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Ball Physics</title>
 	<link rel="stylesheet" href="style.css">
+	<script src="tool_select.js" defer></script>
 	<script src="main.js" defer></script>
 </head>
 <body>
 	<canvas id="mainCanvas" width="1200" height="600"></canvas>
+	<div class="tool_select">
+		<button data-tool="move" id="moveButton" class="selected">Move</button>
+		<button data-tool="ball" id="ballButton">Create ball</button>
+		<button data-tool="line" id="lineButton">Create line</button>
+	</div>
 </body>
 </html>

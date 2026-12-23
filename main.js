@@ -213,7 +213,12 @@ function physicsStep(frac) {
 
 
 canvas.addEventListener("click", (event) => {
-	balls.push(new Ball(event.x - scrollX, event.y - scrollY, 30));
+	if (activeTool === "ball") {
+		balls.push(new Ball(event.x - scrollX, event.y - scrollY, 30));
+	}
+	if (activeTool === "line") {
+		//
+	}
 });
 
 document.addEventListener("keydown", (event) => {
@@ -230,7 +235,7 @@ function isKeyPressed(key) {
 
 
 document.addEventListener("mousedown", (event) => {
-	if (!(event.button === 1)) {
+	if (!(event.button === 1 || activeTool === "move")) {
 		return;
 	} // only middle mouse
 
@@ -243,7 +248,7 @@ document.addEventListener("mousedown", (event) => {
 });
 
 document.addEventListener("mouseup", (event) => {
-	if (!(event.button === 1)) {
+	if (!(event.button === 1 || activeTool === "move")) {
 		return;
 	} // only middle mouse
 	scrolling = false;
